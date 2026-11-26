@@ -15,11 +15,11 @@ const db_connection = async () => {
     autoIndex: true,
     minPoolSize: 5,
     maxPoolSize: 50,
-    serverSelectionTimeoutMS: 15000,
-    socketTimeoutMS: 45000,
-    connectTimeoutMS: 10000,
-    heartbeatFrequencyMS: 10000,
-    waitQueueTimeoutMS: 5000,
+    serverSelectionTimeoutMS: 150000000,
+    socketTimeoutMS: 450000000,
+    connectTimeoutMS: 100000000,
+    heartbeatFrequencyMS: 100000000,
+    waitQueueTimeoutMS: 50000000,
   };
 
   try {
