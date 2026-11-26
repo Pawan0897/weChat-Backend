@@ -1,31 +1,53 @@
+
 const mongoose = require("mongoose");
 const { logger } = require("../Midleware/logger");
 
 const db_connection = async () => {
-  const connectionUrl = process.env.db_url;
+  // Read and clean the connection string
+  const connectionUrl = process.env.db_url?.trim();
+
+  if (!connectionUrl) {
+    logger.error("❌ MongoDB Error: db_url environment variable is missing");
+    process.exit(1);
+  }
 
   const mongoConfig = {
-    autoIndex: true, // needed for the TTL indexes of otp and sessions
-    minPoolSize: 5, // Minimum number of connections in the pool
-    maxPoolSize: 50, // Maximum number of connections in the pool
-    serverSelectionTimeoutMS: 5000, // Fail fast if DB is unreachable
-    socketTimeoutMS: 45000, // Avoid connection drops
-    connectTimeoutMS: 10000, // Quick failures
-    heartbeatFrequencyMS: 10000, // Monitoring and recovery
-    waitQueueTimeoutMS: 5000, // Prevent long waits for connections in the pool
+    autoIndex: true,
+    minPoolSize: 5,
+    maxPoolSize: 50,
+    serverSelectionTimeoutMS: 15000,
+    socketTimeoutMS: 45000,
+    connectTimeoutMS: 10000,
+    heartbeatFrequencyMS: 10000,
+    waitQueueTimeoutMS: 5000,
   };
 
   try {
+    console.log("Checking MongoDB configuration...");
+    console.log("MongoDB URL configured:", !!connectionUrl);
+
     await mongoose.connect(connectionUrl, mongoConfig);
-    logger.info(`✅ MongoDB Connected Successfully on URL: ${connectionUrl}`);
+
+    logger.info("✅ MongoDB Connected Successfully");
+    console.log("✅ MongoDB Atlas Connected Successfully");
+
   } catch (error) {
-    logger.error("❌ MongoDB Connection Failed", { error: error.message });
-    process.exit(1); // Exit the process if DB connection fails
+    console.error("❌ MongoDB Connection Failed");
+    console.error("Error name:", error.name);
+    console.error("Error message:", error.message);
+    console.error("Error code:", error.code || "Not provided");
+
+    logger.error("MongoDB Connection Failed", {
+      name: error.name,
+      message: error.message,
+      code: error.code,
+    });
+
+    process.exit(1);
   }
 
-  // MongoDB connection events
   mongoose.connection.on("disconnected", () => {
-    logger.warn("⚠️ MongoDB disconnected. Retrying connection...");
+    logger.warn("⚠️ MongoDB disconnected");
   });
 
   mongoose.connection.on("reconnected", () => {
@@ -33,19 +55,20 @@ const db_connection = async () => {
   });
 
   mongoose.connection.on("error", (error) => {
-    logger.error("⚠️ MongoDB error:", error);
+    logger.error("MongoDB runtime error", {
+      message: error.message,
+    });
   });
 
-  // Gracefully handle process termination (Docker, PM2, Kubernetes)
   process.on("SIGINT", async () => {
     await mongoose.connection.close();
-    console.log("🛑 MongoDB connection closed due to app termination");
+    console.log("🛑 MongoDB connection closed");
     process.exit(0);
   });
 
   process.on("SIGTERM", async () => {
     await mongoose.connection.close();
-    console.log("🛑 MongoDB connection closed due to SIGTERM");
+    console.log("🛑 MongoDB connection closed");
     process.exit(0);
   });
 };
