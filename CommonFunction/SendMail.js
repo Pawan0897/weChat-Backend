@@ -86,32 +86,41 @@
 //   transporter,
 // };
 
+const nodemailer = require("nodemailer");
 
-const { Resend } = require("resend");
+const port = Number(process.env.EMAIL_PORT || 2525);
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const transporter = nodemailer.createTransport({
+  host: process.env.EMAIL_HOST,
+  port,
+  secure: port === 465,
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
+  connectionTimeout: 10000,
+  greetingTimeout: 10000,
+  socketTimeout: 15000,
+});
 
 const send = async ({ to, subject, message }) => {
+  const html = String(message);
+
   try {
-    const { data, error } = await resend.emails.send({
-      from: process.env.EMAIL_FROM,
-      to: Array.isArray(to) ? to : [to],
+    const info = await transporter.sendMail({
+      from: `"${process.env.EMAIL_FROM}" <${process.env.BREVO_SENDER}>`,
+      to: [].concat(to),
       subject,
-      html: message,
+      text: html.replace(/<[^>]*>/g, ""),
+      html,
     });
 
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    console.log("Email sent successfully:", data);
-
-    return data;
-
+    console.log("Email sent:", info.messageId);
+    return info;
   } catch (error) {
-    console.log("Email error:", error.message);
+    console.error("Email error:", error.message);
     throw error;
   }
 };
 
-module.exports = { send };
+module.exports = { send, transporter };
