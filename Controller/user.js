@@ -30,6 +30,7 @@ const getMe = (req) => req.admin || req.user;
 
 /**************** delete old sessions, create a new one and return user + token */
 const loginResponse = async (user, body, portal, isForget = false) => {
+
   await SESSIONS.deleteMany({ userId: user._id });
 
   const session = await new SESSIONS({
