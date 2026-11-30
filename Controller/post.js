@@ -3,6 +3,7 @@ const { FOLLOW } = require("../Modal/follow");
 const constants = require("../CommonFunction/Constants");
 const MSG = require("../CommonFunction/Messages");
 const { getImageUrl } = require("../CommonFunction/Functions");
+const { deleteCloudImage } = require("../Midleware/multer");
 
 /**************** Create post (image upload, form-data key "import_posts") */
 const create = async (req, res, next) => {
@@ -126,7 +127,8 @@ const deleted = async (req, res, next) => {
       { new: true },
     );
     if (!data) throw new Error(MSG.NOT_FOUND);
-    return res.success(MSG.DELETED_SUCCESSFULLY, "👺");
+    await deleteCloudImage(data.post);
+    return res.success(MSG.DELETED_SUCCESSFULLY);
   } catch (err) {
     next(err);
   }
