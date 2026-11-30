@@ -5,6 +5,9 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const Handlebars = require("handlebars");
 const constants = require("./Constants");
+// *********************** cloudainary 
+const cloudinary = require("cloudinary").v2;
+
 
 /**************** default page size used by list APIs */
 module.exports.PAGINATION_LIMIT = 10;
@@ -170,15 +173,24 @@ module.exports.renderTemplateField = async (inputKeysObj, values, lang, payloadD
 
 module.exports.deleteCloudImage = async (url) => {
   try {
-    if (!url) return;
-    if (!url.includes("res.cloudinary.com")) return;
+    console.log("1. image url:", url);
+
+    if (!url) return console.log("stop: no url");
+    if (!url.includes("res.cloudinary.com")) {
+      return console.log("stop: not a cloudinary link (old post?)");
+    }
 
     const parts = url.split("/");
     const fileName = parts[parts.length - 1];
     const folder = parts[parts.length - 2];
     const name = fileName.split(".")[0];
+    const publicId = folder + "/" + name;
 
-    await cloudinary.uploader.destroy(folder + "/" + name);
+    console.log("2. public id:", publicId);
+
+    const result = await cloudinary.uploader.destroy(publicId, { invalidate: true });
+
+    console.log("3. cloudinary says:", result);
   } catch (error) {
     console.log("Cloudinary delete error:", error.message);
   }
