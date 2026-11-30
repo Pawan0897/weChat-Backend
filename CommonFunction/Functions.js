@@ -13,8 +13,14 @@ module.exports.PAGINATION_LIMIT = 10;
 module.exports.ObjectId = (key) => new mongoose.Types.ObjectId(key);
 
 /**************** public url of an uploaded image (served from /images) */
-module.exports.getImageUrl = (filename) =>
-  `${process.env.BASE_URL || "http://localhost:3000"}/images/${filename}`;
+// module.exports.getImageUrl = (filename) =>
+//   `${process.env.BASE_URL || "http://localhost:3000"}/images/${filename}`;
+// ******************** cloudinary used ....
+module.exports.getImageUrl = (filename) => {
+  if (/^https?:\/\//.test(filename)) return filename;
+  const base = process.env.BASE_URL || "http://localhost:3000";
+  return `${base}/images/${filename}`;
+};
 
 module.exports.getExpireDate = (tokenExpiresTime) => {
   const match = tokenExpiresTime.match(/^(\d+)([a-zA-Z]+)$/); // number + unit
