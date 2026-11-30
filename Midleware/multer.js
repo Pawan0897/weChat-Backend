@@ -57,34 +57,7 @@ const uploads = (req, res, next) => {
     }
   });
 };
-// ************************************ after delete the image from site then it is  automatically deleted from cloudniary 
 
-
-
-
-module.exports.deleteCloudImage = async (url) => {
-  try {
-    // 1. no link, or not a cloudinary link: do nothing
-    if (!url) return;
-    if (!url.includes("res.cloudinary.com")) return;
-
-    // 2. example link:
-    // https://res.cloudinary.com/yyr6akex/image/upload/v123/wechat/abc123.png
-    const parts = url.split("/");
-
-    const fileName = parts[parts.length - 1];  // abc123.png
-    const folder = parts[parts.length - 2];    // wechat
-    const name = fileName.split(".")[0];       // abc123
-
-    // 3. cloudinary needs folder + name
-    const publicId = folder + "/" + name;      // wechat/abc123
-
-    // 4. delete it
-    await cloudinary.uploader.destroy(publicId);
-  } catch (error) {
-    console.log("Cloudinary delete error:", error.message);
-  }
-};
 
 
 

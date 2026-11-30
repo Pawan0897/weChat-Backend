@@ -164,3 +164,22 @@ module.exports.renderTemplateField = async (inputKeysObj, values, lang, payloadD
   sendObj.data = values;
   return sendObj;
 };
+
+
+// ************************************ after delete the image from site then it is  automatically deleted from cloudniary 
+
+module.exports.deleteCloudImage = async (url) => {
+  try {
+    if (!url) return;
+    if (!url.includes("res.cloudinary.com")) return;
+
+    const parts = url.split("/");
+    const fileName = parts[parts.length - 1];
+    const folder = parts[parts.length - 2];
+    const name = fileName.split(".")[0];
+
+    await cloudinary.uploader.destroy(folder + "/" + name);
+  } catch (error) {
+    console.log("Cloudinary delete error:", error.message);
+  }
+};
